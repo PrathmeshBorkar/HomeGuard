@@ -43,11 +43,17 @@ async function wait(s: Shift) {
   save(db, s);
 }
 
-function report(s: Shift) {
+function report(s: Shift, monitoredMs: number | undefined) {
   const rows = db.prepare('SELECT * FROM tasks WHERE shift=? ORDER BY rowid').all(s.id);
   const path = `${dir}/${s.id}.txt`;
   const lines = rows.map(r => `${r.created} ${r.role}: ${r.result}`);
-  writeFileSync(path, [`HomeGuard morning report ${s.id}`, s.offline ? 'Synthetic' : 'Local read-only', `${rows.length} tasks`, ...lines].join('\n'));
+  const runtime = monitoredMs === undefined ? 'unavailable' : `${monitoredMs / 1000} seconds`;
+  writeFileSync(path, [
+    `HomeGuard morning report ${s.id}`,
+    s.offline ? 'Synthetic' : 'Local read-only',
+    `Monitored time including scheduled waits: ${runtime}`,
+    `${rows.length} tasks`, ...lines
+  ].join('\n'));
   s.done = true;
   save(db, s);
   console.log(`Morning report: ${path}`);
@@ -69,11 +75,9 @@ async function run(s: Shift) {
     log('paused', { remainingMs: s.remaining });
     return;
   }
-  report(s);
-  log('report_ready', {
-    offline: s.offline,
-    monitoredMs: s.durationMs === undefined ? undefined : s.durationMs - s.remaining
-  });
+  const monitoredMs = s.durationMs === undefined ? undefined : s.durationMs - s.remaining;
+  report(s, monitoredMs);
+  log('report_ready', { offline: s.offline, monitoredMs });
 }
 
 try {
