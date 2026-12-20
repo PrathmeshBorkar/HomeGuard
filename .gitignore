@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.omega/
+.tirion/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+runs/*
+!runs/public/
+*.log
