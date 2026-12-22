@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HomeGuard · Operations</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script defer src="/dashboard.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <svg viewBox="0 0 36 40" width="32" height="36" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 2 33 8v11q0 11-15 19Q3 30 3 19V8Z"/><path d="M9 18 18 10l9 8M12 16v10h12V16m-6 5v5"/></svg>
+  <strong>HomeGuard</strong><span class="tag">OPERATIONS</span>
+  <nav><a href="#overview">Overview</a><a href="#incidents">Incidents</a><a href="#engineering">Engineering</a><a href="#reports">Reports</a></nav>
+  <span id="sync" role="status">Connecting…</span>
+</div></header>
+<main id="overview">
+  <div class="heading"><div><small>NIGHT SHIFT &nbsp; / &nbsp; LOCAL CONSOLE</small><h1>Shift overview</h1></div>
+  <label>Evidence <select id="selection"><option value="">Latest shift</option></select></label></div>
+  <p id="warning" hidden role="alert"></p>
+  <section id="shift" class="hero panel" aria-label="Shift status"></section>
+  <div class="title"><h2>Omega agents</h2><span id="handoffs"></span></div>
+  <section class="thirds" id="agents" aria-label="Agent activity"></section>
+  <div class="columns">
+    <section class="panel"><div class="title"><h2>Lab infrastructure</h2><small>LAST OBSERVATION</small></div><div id="services"></div></section>
+    <section class="panel" id="incidents"><div class="title"><h2>Incident timeline</h2><span class="badge amber">Simulated</span></div><div id="timeline" class="scroll"></div></section>
+  </div>
+  <section class="panel" id="engineering"><div class="title"><h2>Engineering pipeline</h2><small>CHECKOUT NOW</small></div><div id="repairs"></div></section>
+  <div class="title"><h2>SCOUT research</h2><span id="origin"></span></div>
+  <section id="projects" class="thirds" aria-label="Next homelab projects"></section>
+  <section class="panel" id="reports"><div class="title"><h2>Morning intelligence</h2><small>COMPLETED SHIFTS</small></div><div id="brief"></div>
+    <div class="table"><table><thead><tr><th>View report · UTC</th><th>Mode</th><th>Credited</th><th>Rounds</th><th>Tasks</th><th>Incidents</th><th>Open</th><th>Qualification</th></tr></thead><tbody id="history"></tbody></table></div>
+  </section>
+  <footer>HomeGuard &nbsp; / &nbsp; Read-only evidence · UTC timestamps · Refresh every 5 seconds</footer>
+</main>
+</body></html>

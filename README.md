@@ -2,6 +2,27 @@
 
 [MIT License](LICENSE) · © 2026 Prathmesh Borkar
 
+## Phase 7: live operations dashboard
+
+Use Node 24. From the repository root in **a separate Windows PowerShell 5.1 terminal**:
+
+```powershell
+npm.cmd run dashboard
+```
+
+Open **http://127.0.0.1:3000/** in a browser. The server binds only to this IPv4 loopback address. It will not switch ports or stop an existing listener. No Docker, API keys, CDN, cloud login or frontend install is needed to view recorded evidence. If another application occupies port 3000, close the conflicting application yourself before starting the dashboard. Use Ctrl+C **in the dashboard terminal** to stop the viewer. Starting or stopping it does not start or stop a shift.
+
+- **Latest shift** follows `runs/lab/shifts/progress.json` every five seconds. Select a dated report under Evidence or Morning intelligence to inspect a completed shift. Return to Latest shift for live monitoring. UTC times, credited duration and heartbeat age are distinct: stale (>15 seconds) does not mean running. Demo time never qualifies. Only a finished non-demo shift with six credited hours qualifies.
+- Active agent counts, same-sample handoffs, findings, observations and model errors come from recorded `events.jsonl` entries. The sample strip shows up to 40 recorded observations. An observed clear is inferred from later measurements, not exact recovery time. Completed reports use recorded incident closures and availability counts. No raw logs, model messages, credentials or arbitrary report files are served.
+- Infrastructure reflects **recorded lab probes**, not live Docker inspection. An unknown or missing value is not a healthy result. The simulator has no independent health receipt in these files. Photo lifecycle and app container benchmark measurements appear only when recorded. Engineering reflects current repair receipts and Git ancestry, not historical checkout state. SCOUT falls back to a separately labelled research demo when no shift recommendations exist.
+- The dashboard process never opens scheduler or shift SQLite databases. It uses read-only queries for separate repair and research receipts. Missing, incomplete or oversized (>16 MiB per file) evidence can leave fields unavailable. A disconnected page warns before showing stale data. Local users with access to the loopback port can see the projected metrics; do not proxy the server publicly.
+
+```powershell
+npm.cmd run build
+npm.cmd run lint
+npm.cmd run test
+```
+
 ## Phase 6: controlled repair pipeline
 
 See [Repair operator guide](REPAIRS.md) for the reproducible v2 defect, isolated Omega/Tirion worker, revision-bound SonarQube Cloud analysis, approval and rollback procedure. `npm.cmd run repair:demo` uses a **simulated** coding worker. It does not modify the current parser or publish code.

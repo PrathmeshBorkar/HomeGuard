@@ -7,6 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "dashboard": "node src/dashboard/start.ts",
     "research:demo": "node src/research/demo.ts",
     "repair:demo": "node src/repair/cli.ts demo",
     "repair:list": "node src/repair/cli.ts list",
@@ -30,7 +31,7 @@
     "dev": "node --env-file-if-exists=.env src/cli.ts dev",
     "build": "tsc",
     "test": "vitest run",
-    "lint": "eslint src tests lab",
+    "lint": "eslint src tests lab dashboard",
     "smoke": "node src/cli.ts smoke",
     "shift": "node --env-file-if-exists=.env src/cli.ts shift",
     "resume": "node --env-file-if-exists=.env src/cli.ts resume"
