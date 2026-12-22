@@ -103,7 +103,7 @@ function archive(data,summary) {
   const rows=data.history.map(({shift:s,tasks,incidents,open})=>{
     const tr=node('tr',null,s.id===data.shift?.id?'selected':'');
     const button=node('button',date(s.started));
-    button.onclick=()=>{selected.value=s.id; refresh(); $('overview').scrollIntoView();};
+    button.onclick=()=>{selected.value=s.id; void refresh(); $('overview').scrollIntoView();};
     const cell=node('td');
     cell.append(button);
     tr.append(cell);
@@ -146,7 +146,7 @@ async function refresh() {
   }
 }
 selected.onchange=refresh;
-refresh();
+void refresh();
 setInterval(refresh,5000);
 
 function research(r) {
