@@ -60,7 +60,9 @@ async function analyze(role: string, prompt: string, log: Log, task: string) {
   return `${role}: Ollama unavailable; review captured observations manually.`;
 }
 
-export async function round(db: DatabaseSync, s: Shift, log: Log) {
+type Reason = (role: string, prompt: string) => Promise<string>;
+
+export async function round(db: DatabaseSync, s: Shift, log: Log, reason?: Reason) {
   const started = performance.now();
   s.sample ??= observe(s.offline);
   save(db, s);
@@ -75,8 +77,9 @@ export async function round(db: DatabaseSync, s: Shift, log: Log) {
         const prompt = JSON.stringify(request.messages.filter(m => m.role === 'user').map(m => m.content));
         const finding = { sentinel: s.sample?.security, keeper: s.sample?.health,
           scout: 'Inventory only. Firewall exposure and service health are unverified.' }[spec.id];
-        const content = s.offline ? fixture(spec.id, prompt)
+        const original = async () => s.offline ? fixture(spec.id, prompt)
           : `${finding} | ${await analyze(spec.id, prompt, log, task)}`;
+        const content = reason ? await reason(spec.id, prompt) : await original();
         db.prepare('INSERT INTO tasks VALUES (?,?,?,?,?)').run(task, s.id, spec.name, content, new Date().toISOString());
         log('completed', { task, agent: spec.name, content });
         return { content };

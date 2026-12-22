@@ -1,0 +1,1 @@
+{"devices":["gateway","workstation"],"firewall":["default deny","allow lab web"],"services":["connector-simulator","web"]}

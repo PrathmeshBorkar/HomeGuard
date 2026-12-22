@@ -1,0 +1,79 @@
+name: homeguard-lab
+networks:
+  ingress: {}
+  default:
+    internal: true
+volumes:
+  current:
+  truth:
+  backups:
+
+x-node: &node
+  image: node:24-alpine
+  working_dir: /opt/lab
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 160m
+  cpus: 0.4
+  pids_limit: 48
+  volumes:
+    - ./service.mjs:/opt/lab/service.mjs:ro
+    - ./baseline.json:/opt/lab/baseline.json:ro
+    - current:/current:ro
+  healthcheck: &probe
+    test: [CMD, wget, -qO-, http://127.0.0.1:3000/health]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+    start_period: 5s
+
+services:
+  hg-nginx:
+    image: nginx:alpine
+    networks: [default, ingress]
+    entrypoint: [nginx, -g, 'daemon off;']
+    user: nginx
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 96m
+    cpus: 0.3
+    ports: ['127.0.0.1:${LAB_PORT:-18080}:8080']
+    volumes: ['./nginx.conf:/etc/nginx/nginx.conf:ro']
+    healthcheck:
+      <<: *probe
+      test: [CMD, wget, -qO-, http://127.0.0.1:8080/health]
+  hg-app:
+    <<: *node
+    command: [node, service.mjs, app]
+  hg-immich:
+    <<: *node
+    profiles: [photos]
+    environment:
+      HG_PHOTO_UNTIL: ${HG_PHOTO_UNTIL:-0}
+    command: [node, service.mjs, immich]
+  hg-dns:
+    <<: *node
+    command: [node, service.mjs, dns]
+  hg-vps:
+    <<: *node
+    command: [node, service.mjs, vps]
+  hg-backup:
+    <<: *node
+    command: [node, service.mjs, backup]
+    volumes:
+      - ./service.mjs:/opt/lab/service.mjs:ro
+      - current:/current:ro
+      - backups:/backups
+  hg-simulator:
+    <<: *node
+    command: [node, simulator.mjs]
+    environment:
+      LAB_SEED: ${LAB_SEED:-42}
+      LAB_SECONDS: ${LAB_SECONDS:-180}
+    volumes:
+      - ./simulator.mjs:/opt/lab/simulator.mjs:ro
+      - current:/current
+      - truth:/truth
