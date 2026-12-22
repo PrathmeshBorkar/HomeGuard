@@ -37,6 +37,11 @@ function backupIssue({ data, created, sha256 }: Fields, now: number) {
 
 function checkRecord(entry: unknown, issues: string[]) {
   if (!object(entry)) return issues.push('format');
+  if ('schemaVersion' in entry) {
+    if (Object.keys(entry).length !== 4 || entry.schemaVersion !== 2 || entry.event !== 'authentication'
+      || entry.windowSeconds !== 60 || !Object.hasOwn(entry,'failureCount')) return issues.push('format');
+    return checkRecord({kind:'auth',seconds:entry.windowSeconds,failed:entry.failureCount},issues);
+  }
   if (entry.kind === 'connection' && typeof entry.peer === 'string') return;
   if (entry.kind !== 'auth' && entry.kind !== 'web') return issues.push('format');
   const count = entry.kind === 'auth' ? entry.failed : entry.requests;
