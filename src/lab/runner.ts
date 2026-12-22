@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { setTimeout as wait } from 'node:timers/promises';
+import { background } from '../research/background.ts';
 import { pending } from '../runtime.ts';
 import { collect } from './collect.ts';
 import { benchmark, inWindow, reconcile, restore, type Controls, type RecordEvent } from './keeper.ts';
@@ -43,6 +44,7 @@ async function photos(s:Schedule,io:Controls,record:RecordEvent,signal:AbortSign
   }
 }
 export async function monitor(db:DatabaseSync,s:Schedule,io:Controls,stop:AbortController,save:()=>void,record:RecordEvent) {
+  const scout = background();
   recoverRounds(db,s);
   await restore(s,io,record);
   const beat = heartbeats(s,save,record);
@@ -59,14 +61,17 @@ export async function monitor(db:DatabaseSync,s:Schedule,io:Controls,stop:AbortC
         await wait(250);
         continue;
       }
+      scout.cancel();
       if (!unfinished) s.nextMs = s.creditedMs + s.intervalMs;
       save();
       const id = await execute(db,record,()=>collect(inWindow(s,Date.now()),s.port));
       s.rounds++;
       record('round-completed',{id});
       if (!stop.signal.aborted && s.benchmark && s.phase === 'pending') await benchmark(s,io,record);
+      if (!stop.signal.aborted) scout.start(db,s);
     }
   } finally {
+    scout.cancel();
     clearInterval(heartbeat);
     stop.abort();
     await lifecycle;

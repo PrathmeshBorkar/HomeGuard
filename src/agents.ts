@@ -49,10 +49,11 @@ const followUps: Record<string, string[]> = {
   scout: ['Review the memory trend in the morning.', 'Review inventory changes in the morning.']
 };
 
-export async function ollama(role: string, prompt: string, choices = followUps[role]) {
-  const system = 'Select one routine follow-up from the allowed options. Return the selected text as a JSON string. Options: ' + JSON.stringify(choices);
+export async function ollama(role: string, prompt: string, choices = followUps[role], researchSignal?:AbortSignal) {
+  const goal = researchSignal ? 'Select the best project for the observed needs and available resources. Do not install anything.' : 'Select one routine follow-up from the allowed options.';
+  const system = `${goal} Return the selected text as a JSON string. Options: ${JSON.stringify(choices)}`;
   const response = await fetch('http://127.0.0.1:11434/api/generate', {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(60000),
+    method: 'POST', redirect: 'error', signal: researchSignal ?? AbortSignal.timeout(60000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: 'qwen3.5:9b', system, prompt, format: { type: 'string', enum: choices },
       stream: false, think: false, options: { num_predict: 80 } })

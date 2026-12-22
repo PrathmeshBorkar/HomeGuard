@@ -1,8 +1,41 @@
 # HomeGuard — Night Shift
 
+[MIT License](LICENSE) · © 2026 Prathmesh Borkar
+
 ## Phase 6: controlled repair pipeline
 
 See [Repair operator guide](REPAIRS.md) for the reproducible v2 defect, isolated Omega/Tirion worker, revision-bound SonarQube Cloud analysis, approval and rollback procedure. `npm.cmd run repair:demo` uses a **simulated** coding worker. It does not modify the current parser or publish code.
+
+## Phase 5: SCOUT research and Next Homelab Projects
+
+Run in Windows PowerShell 5.1 from the repository root, with Node 24 and the existing dependencies. No new packages, paid APIs, GitHub tokens, Docker lifecycle permissions or installation permissions are required. The demo needs one completed lab shift with `morning.json` and `shift.sqlite` under `runs/lab/shifts`. It opens the latest completed evidence read-only, measures the **current** host, and writes a new report pair, never a replacement morning report.
+
+```powershell
+npm.cmd run research:demo
+npm.cmd run research:demo -- --offline  # skip public GitHub; local Ollama is still eligible
+$latest = Get-ChildItem .\runs\research -Directory -Filter 'demo-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+Get-Content (Join-Path $latest.FullName 'research.md') -Raw -Encoding UTF8
+$report = Get-Content (Join-Path $latest.FullName 'research.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$report.nextHomelabProjects.metadata | Format-Table name, repositorySource, latestRelease, license, lastPush
+```
+
+Optional process settings before a demo or lab shift:
+
+```powershell
+$env:RESEARCH_INSTALLED = 'Prometheus,Restic' # locally declared services or capabilities, comma-separated
+$env:RESEARCH_OFFLINE = '1'                   # no public lookups
+$env:RESEARCH_DISABLED = '1'                  # disable unattended research only
+# Clear the overrides when done:
+Remove-Item Env:RESEARCH_INSTALLED,Env:RESEARCH_OFFLINE,Env:RESEARCH_DISABLED -ErrorAction SilentlyContinue
+```
+
+**Priority and recovery.** During `lab:shift` / `lab:resume`, SCOUT waits for at least three rounds, no open incidents, no active photo window and at least 15 seconds of spare time after reserving five seconds for the next scheduled work. The research worker runs independently for at most 50 seconds and is terminated before the next round or shutdown. Short demo shifts skip it. One finished receipt per shift is reused on resume. Interrupted attempts can retry unfinished requests or inference; completed endpoint lookups are cached. `runs/research/scout.sqlite` holds endpoint cache, rate-limit pause, timestamps, SCOUT activity and results. The morning report re-scores completed research against final lab incidents. No idle window or no completed receipt yields an explicit unavailable section, not invented findings.
+
+**Privacy and provenance.** Only anonymous GETs to the eight fixed public GitHub repositories and their latest release endpoints leave the host for research. No private query terms, tokens, log records or inventory go to GitHub. The external catalog is Uptime Kuma, Restic, Netdata, Grafana, Prometheus, AdGuard Home, Beszel and Dozzle. Each request has a 2.5-second timeout. Metadata is reused for 24 hours. HTTP 403/429 or an exhausted quota pauses requests until at least the indicated reset/retry interval. Offline or unavailable endpoints use individually labelled cached, stale or curated data; missing fields are unknown. Last push is an activity signal, not a guarantee of maintenance. See [GitHub releases](https://docs.github.com/en/rest/releases/releases) and [REST rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
+
+**Ranking.** SCOUT considers simulated service inventory, responding endpoints, latest backup status and incident episodes. Physical capacity is a point-in-time 500 ms CPU idle sample, available logical CPUs, free memory and free disk on the workspace volume; this is not Docker VM capacity. No host software scan is performed. Add known tools via `RESEARCH_INSTALLED`; absence in inventory is not proof of absence. Archived repositories, known duplicates, missing Grafana data sources and pilots over known resource limits are excluded. Reserve 512 MiB each for RAM and disk. Pilot budgets are local estimates, not official minimums. Each gap earns 20 points; related episodes add 12 each (cap 36), unhealthy backup adds 15 for Restic, resource headroom adds 5–10 when storage is known, and a push within 180 days adds 5. The existing Omega SCOUT agent asks loopback `qwen3.5:9b` to choose among eligible projects for a four-point bonus. A timeout or invalid answer leaves deterministic scores intact. Return at most three distinct capabilities; ties sort by name. JSON retains metadata, scoring and evidence. Markdown includes pilot, security, conflict and rollback guidance. **All installations require human approval; no installer exists.**
+
+**Repair history.** Reports distinguish historical ticket state from `integration`. Only a live candidate verified by `git merge-base --is-ancestor <revision> HEAD` is marked integrated. A missing Git object or failed check is unverified, simulated receipts stay simulated, and original SQLite receipts are never rewritten. Ancestry does not detect equivalent squash merges, cherry-picks or subsequent reverts.
 
 ## Phase 4: autonomous lab shifts
 

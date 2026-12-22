@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { executable } from '../tools.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync } from 'node:fs';
 import type { Defect } from './defect.ts';
@@ -38,13 +40,30 @@ export function save(db:DatabaseSync,t:Ticket,state:State,reason?:string) {
   t.history.push({state,at:new Date().toISOString(),reason});
   db.prepare('UPDATE tickets SET body=? WHERE id=?').run(JSON.stringify(t),t.defect.id);
 }
+export function integration(t:Ticket) {
+  if (t.mode==='simulated') return 'simulated';
+  if (t.mode!=='live' || !t.revision || !/^[a-f0-9]{40}$/.test(t.revision)) return 'unverified';
+  try {
+    const result = spawnSync(executable('git'),['--no-replace-objects','merge-base','--is-ancestor',t.revision,'HEAD'],{
+      timeout:3000,windowsHide:true,stdio:'ignore',env:{...process.env,GIT_NO_LAZY_FETCH:'1'}
+    });
+    if (result.status===0) return 'integrated';
+    if (result.status===1) return 'not integrated';
+  } catch { /* A missing Git installation cannot attest ancestry. */ }
+  return 'unverified';
+}
+export function repairSummary(t:Ticket) {
+  const status = integration(t);
+  const pendingApproval = status==='not integrated' && t.state==='READY_FOR_REVIEW';
+  const unresolved = status==='integrated' ? null : t.reason ?? (pendingApproval?'Operator review required':status);
+  return {id:t.defect.id,component:t.defect.component,revision:t.revision,integration:status,
+    state:t.state,mode:t.mode,attempts:t.attempts.length,gate:t.gate,tests:t.attempts.map(a=>a.checks),pendingApproval,unresolved};
+}
 export function engineering(path=`${root}/tickets.sqlite`) {
   if (!existsSync(path)) return {discovered:0,repairs:[]};
   const db = new DatabaseSync(path,{readOnly:true});
   try {
     const all = tickets(db);
-    return {discovered:all.length,repairs:all.map(t=>({id:t.defect.id,component:t.defect.component,
-      state:t.state,mode:t.mode,attempts:t.attempts.length,gate:t.gate,tests:t.attempts.map(a=>a.checks),
-      pendingApproval:t.state==='READY_FOR_REVIEW',unresolved:t.reason ?? 'Not merged; operator review required'}))};
+    return {discovered:all.length,repairs:all.map(repairSummary)};
   } finally { db.close(); }
 }

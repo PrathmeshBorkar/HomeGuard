@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { guidance, type Findings, type Evidence } from './collect.ts';
+import { finalProjects, markdown } from '../research/report.ts';
 import { engineering } from '../repair/store.ts';
 import { priority } from './session.ts';
 import { atomic, root, type Schedule } from './schedule.ts';
@@ -90,6 +91,7 @@ export function morning(db:DatabaseSync,s:Schedule) {
   if (events.some(e=>e.event==='photos-probe' && !e.details.ready)) actions.add('Review photo substitute readiness probes.');
   const approvals = [!s.photos && 'Immich test window',!s.benchmark && 'hg-app recovery benchmark'].filter(Boolean);
   const report = {
+    nextHomelabProjects:finalProjects(db,s.id),
     engineering:engineering(), simulatedRepairs:engineering('runs/repairs/simulated.sqlite'),
     shift:s, qualified:!s.demo && s.creditedMs>=21600000, activity:activity(db), ...measurements(data),
     baseline, frequency, previous:previous[0] ?? null,
@@ -105,6 +107,7 @@ export function morning(db:DatabaseSync,s:Schedule) {
     '## SCOUT',String(report.scoutBrief),'Co-occurrence is not proof of a shared cause.',
     `Unresolved: ${report.unresolved.join(', ') || 'none'}`, ...report.recommendations.map(a=>`- ${a}`),
     '## Investigation timeline (UTC)', ...incidents.map(i=>`- ${i.severity} ${i.code} #${i.occurrence}: ${new Date(i.first).toISOString()} – ${new Date(i.last ?? i.first).toISOString()}, ${i.observations} observations; ${i.recovered ? 'recovered '+new Date(i.recovered).toISOString() : 'open'}; evidence ${i.evidence[0]}`),
+    markdown(report.nextHomelabProjects),
     '## Measurements and history', 'Container recovery is not a VM or physical boot measurement. Times in milliseconds. See shift.sqlite for raw evidence and agent receipts.'
   ];
   for (const key of ['engineering','simulatedRepairs','activity','availability','backup','frequency','previous','incidentCountDelta','pendingApprovals','containerRecovery','correlatedSamples','events','evidence'] as const) {

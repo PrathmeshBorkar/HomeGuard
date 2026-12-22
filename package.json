@@ -1,11 +1,13 @@
 {
   "name": "homeguard",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
+    "research:demo": "node src/research/demo.ts",
     "repair:demo": "node src/repair/cli.ts demo",
     "repair:list": "node src/repair/cli.ts list",
     "repair:status": "node src/repair/cli.ts status",
