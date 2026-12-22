@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { guidance, type Findings, type Evidence } from './collect.ts';
+import { engineering } from '../repair/store.ts';
 import { priority } from './session.ts';
 import { atomic, root, type Schedule } from './schedule.ts';
 
@@ -89,6 +90,7 @@ export function morning(db:DatabaseSync,s:Schedule) {
   if (events.some(e=>e.event==='photos-probe' && !e.details.ready)) actions.add('Review photo substitute readiness probes.');
   const approvals = [!s.photos && 'Immich test window',!s.benchmark && 'hg-app recovery benchmark'].filter(Boolean);
   const report = {
+    engineering:engineering(), simulatedRepairs:engineering('runs/repairs/simulated.sqlite'),
     shift:s, qualified:!s.demo && s.creditedMs>=21600000, activity:activity(db), ...measurements(data),
     baseline, frequency, previous:previous[0] ?? null,
     incidentCountDelta:previous[0] ? incidents.length-Object.values(previous[0].frequency).reduce((n,x)=>n+x,0) : null,
@@ -105,7 +107,7 @@ export function morning(db:DatabaseSync,s:Schedule) {
     '## Investigation timeline (UTC)', ...incidents.map(i=>`- ${i.severity} ${i.code} #${i.occurrence}: ${new Date(i.first).toISOString()} – ${new Date(i.last ?? i.first).toISOString()}, ${i.observations} observations; ${i.recovered ? 'recovered '+new Date(i.recovered).toISOString() : 'open'}; evidence ${i.evidence[0]}`),
     '## Measurements and history', 'Container recovery is not a VM or physical boot measurement. Times in milliseconds. See shift.sqlite for raw evidence and agent receipts.'
   ];
-  for (const key of ['activity','availability','backup','frequency','previous','incidentCountDelta','pendingApprovals','containerRecovery','correlatedSamples','events','evidence'] as const) {
+  for (const key of ['engineering','simulatedRepairs','activity','availability','backup','frequency','previous','incidentCountDelta','pendingApprovals','containerRecovery','correlatedSamples','events','evidence'] as const) {
     lines.push(`### ${key}`, '```json', JSON.stringify(report[key]), '```');
   }
   writeFileSync(`${folder}/morning.md`,lines.join('\n\n'));

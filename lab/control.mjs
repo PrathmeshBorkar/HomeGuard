@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
-const compose = (...args) => execFileSync('docker',['compose','-p','homeguard-lab','-f','lab/compose.yaml',...args],{stdio:'inherit'});
+import { executable } from '../src/tools.ts';
+const compose = (...args) => execFileSync(executable('docker'),['compose','-p','homeguard-lab','-f','lab/compose.yaml',...args],{stdio:'inherit'});
 const [name = 'mixed', start, duration] = process.argv.slice(2);
 if (name === 'photos') {
   const times = [Number(start),Number(duration)];

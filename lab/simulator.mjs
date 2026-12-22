@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 const cases = ['auth','web','device','firewall','app','dns','missing','stale','corrupt','format','pressure'];
 const manual = process.argv[2];
 if (manual) {
-  if (![...cases,'healthy','mixed','auto'].includes(manual)) throw Error('Unknown lab case');
+  if (![...cases,'healthy','mixed','auto','schema-v2'].includes(manual)) throw Error('Unknown lab case');
   writeFileSync('/truth/request.tmp', manual);
   renameSync('/truth/request.tmp','/truth/request');
   process.exit(0);
@@ -20,6 +20,7 @@ function publish(name) {
   const time = new Date().toISOString();
   const active = key => name === key || (name === 'mixed' && !['stale','missing'].includes(key));
   const state = {
+    v2: name === 'schema-v2' ? JSON.parse(readFileSync('auth-v2.json','utf8')) : undefined,
     time, failures: active('auth') ? 14 : 0, requests: active('web') ? 220 : 2,
     extra: active('device'), changed: active('firewall'), ready: !active('app'),
     resolve: !active('dns'), backup: ['missing','stale','corrupt'].find(active) ?? 'ok',

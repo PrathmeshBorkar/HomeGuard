@@ -6,6 +6,7 @@ const keys = [...mixed,'missing','stale'];
 function expected(name:string) {
   if (name === 'healthy') return [];
   if (name === 'mixed') return mixed;
+  if (name === 'schema-v2') return ['auth'];
   if (name === 'device') return ['devices'];
   return keys.includes(name) && name !== 'devices' ? [name] : null;
 }

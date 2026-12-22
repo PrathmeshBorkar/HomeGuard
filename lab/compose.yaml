@@ -75,5 +75,6 @@ services:
       LAB_SECONDS: ${LAB_SECONDS:-180}
     volumes:
       - ./simulator.mjs:/opt/lab/simulator.mjs:ro
+      - ./fixtures/auth-v2.json:/opt/lab/auth-v2.json:ro
       - current:/current
       - truth:/truth

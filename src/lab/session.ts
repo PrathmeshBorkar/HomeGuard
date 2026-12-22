@@ -1,5 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { detect } from '../repair/defect.ts';
+import { database, register } from '../repair/store.ts';
 import { ollama } from '../agents.ts';
 import { open, pending, round, save, type Shift } from '../runtime.ts';
 import { assess, collect, guidance, type Evidence, type Findings } from './collect.ts';
@@ -15,7 +17,7 @@ export function priority(code:string) {
   return ['app','dns','corrupt','missing','firewall','nginx'].includes(code) ? 'P1' : 'P2';
 }
 function describe(codes:string[]) {
-  return codes.map(code => `${priority(code)} ${code}: ${guidance[code]}`).sort().join(' ') || 'No threshold crossed.';
+  return codes.map(code => `${priority(code)} ${code}: ${guidance[code]}`).sort((a,b) => a.localeCompare(b)).join(' ') || 'No threshold crossed.';
 }
 function track(db:DatabaseSync,id:string,now:number,f:Findings,e:Evidence) {
   const active = [...f.sentinel,...f.keeper];
@@ -61,11 +63,18 @@ function summary(f:Findings) {
 }
 export async function execute(db:DatabaseSync,log:Parameters<typeof round>[2],measure:()=>Promise<Evidence>=collect) {
   const s = pending(db) ?? capture(db,await measure());
-  const data = db.prepare('SELECT findings FROM samples WHERE id=?').get(s.id);
+  const data = db.prepare('SELECT findings,measured,evidence FROM samples WHERE id=?').get(s.id);
   const f:Findings = JSON.parse(String(data?.findings));
   const facts:Record<string,string> = { sentinel:describe(f.sentinel), keeper:s.sample?.health ?? '', scout:summary(f) };
+  const defect = f.sentinel.includes('format') ? detect(JSON.parse(String(data?.evidence)),s.id,Number(data?.measured)) : undefined;
+  if (defect) facts.sentinel += ' Valid v2 authentication record rejected by parser.';
   const scoped:typeof log = (event,details) => log(event,{ sample:s.id,...details });
   if (s.waiting === undefined) await round(db,s,scoped,async (role,prompt) => {
+    if (role === 'scout' && defect) {
+      const store = database();
+      try { facts.scout += ` Repair ticket: ${register(store,defect).defect.id}.`; }
+      finally { store.close(); }
+    }
     const codes = role === 'scout' ? [...f.sentinel,...f.keeper] : role === 'keeper' ? f.keeper : f.sentinel;
     const choices = codes.map(code => guidance[code].split('. ').at(-1)!);
     choices.push('Compare with the next sample.', 'Review the recorded evidence.');

@@ -62,6 +62,7 @@ function vps(state) {
     { kind:'connection', peer:'gateway', status:'connected' },
     { kind:'web', requests:state.requests, seconds:60, client:'192.0.2.25' }
   ];
+  if (state.v2) logs.push(state.v2);
   if (state.malformed) logs.push('unsupported-v0');
   return { ...snapshot, logs, source:'Twingate VPS substitute', time:state.time };
 }

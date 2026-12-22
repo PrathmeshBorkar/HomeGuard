@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { executable } from '../tools.ts';
 import { promisify } from 'node:util';
 import { setTimeout as wait } from 'node:timers/promises';
 
@@ -24,7 +25,7 @@ export function composeArgs(action:Action, service:Service) {
 export function controls(port:number,windowEnd:number):Controls {
   return {
     async docker(action,service) {
-      const result = await promisify(execFile)('docker',composeArgs(action,service),{
+      const result = await promisify(execFile)(executable('docker'),composeArgs(action,service),{
         timeout:30000, windowsHide:true, env:{...process.env, LAB_PORT:String(port), HG_PHOTO_UNTIL:String(windowEnd)}
       });
       return result.stdout.trim().length > 0;

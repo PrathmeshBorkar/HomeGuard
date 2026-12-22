@@ -55,7 +55,11 @@ function security(snapshot: Fields, issues: string[]) {
   for (const key of ['devices','firewall','services']) {
     const list = snapshot[key];
     if (!Array.isArray(list) || !list.every(item => typeof item === 'string')) issues.push('format');
-    else if (JSON.stringify(list.toSorted()) !== JSON.stringify([...baseline[key]].sort())) issues.push(key);
+    else {
+      const compare = (a: string, b: string) => a.localeCompare(b);
+      const expected: string[] = baseline[key];
+      if (JSON.stringify(list.toSorted(compare)) !== JSON.stringify(expected.toSorted(compare))) issues.push(key);
+    }
   }
   const logs = snapshot.logs;
   if (!Array.isArray(logs)) return issues.push('format');

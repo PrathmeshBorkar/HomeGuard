@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { executable } from '../tools.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { activity, samples } from './morning.ts';
@@ -12,7 +13,7 @@ function evaluate() {
   if (progress().status !== 'finished') throw Error('Finish the current lab shift before evaluating');
   const s:Schedule = JSON.parse(readFileSync(`${folder}/morning.json`,'utf8')).shift;
   if (s.id !== id || s.status !== 'finished' || !s.ended) throw Error('No completed shift');
-  const raw = execFileSync('docker',[
+  const raw = execFileSync(executable('docker'),[
     '--host','npipe:////./pipe/dockerDesktopLinuxEngine','compose','-p','homeguard-lab','-f','lab/compose.yaml',
     'exec','-T','hg-simulator','cat','/truth/history.jsonl'
   ],{encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024});

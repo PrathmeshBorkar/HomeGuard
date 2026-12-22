@@ -6,6 +6,12 @@
     "node": "24.x"
   },
   "scripts": {
+    "repair:demo": "node src/repair/cli.ts demo",
+    "repair:list": "node src/repair/cli.ts list",
+    "repair:status": "node src/repair/cli.ts status",
+    "repair:run": "node src/repair/cli.ts run",
+    "repair:resume": "node src/repair/cli.ts resume",
+    "repair:report": "node src/repair/cli.ts report",
     "lab:up": "docker compose -p homeguard-lab -f lab/compose.yaml up -d --wait --wait-timeout 90",
     "lab:down": "docker compose -p homeguard-lab -f lab/compose.yaml --profile photos down",
     "lab:status": "docker compose -p homeguard-lab -f lab/compose.yaml --profile photos ps -a",

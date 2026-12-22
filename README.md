@@ -1,5 +1,9 @@
 # HomeGuard — Night Shift
 
+## Phase 6: controlled repair pipeline
+
+See [Repair operator guide](REPAIRS.md) for the reproducible v2 defect, isolated Omega/Tirion worker, revision-bound SonarQube Cloud analysis, approval and rollback procedure. `npm.cmd run repair:demo` uses a **simulated** coding worker. It does not modify the current parser or publish code.
+
 ## Phase 4: autonomous lab shifts
 
 Use Windows PowerShell, Node 24, Docker Desktop (Linux containers), and Ollama with `qwen3.5:9b`. Run from the repository root. The lab gateway defaults to **127.0.0.1:18080**. Run `npm.cmd ci` once, then `npm.cmd run lab:up` if the lab is not already running. The independent simulator should be in automatic mode (`npm.cmd run lab:simulate -- auto` to leave a manual fixture). The scheduler never selects simulator incidents.
