@@ -9,6 +9,23 @@ import { monitor, recoverRounds } from '../src/lab/runner.ts';
 import { pending, save } from '../src/runtime.ts';
 
 const approved = ['--approve-photos','--approve-benchmark'];
+test('Windows progress file lock leaves the SQLite checkpoint recoverable',()=>{
+  const dir = mkdtempSync(join(tmpdir(),'hg-lock-'));
+  const s = config(false,approved,{});
+  const first = acquire(dir,()=>{throw Object.assign(new Error('rename'),{code:'EPERM'});});
+  try {
+    s.rounds = 51;
+    tick(s,1000,1000);
+    first.persist(s);
+  } finally { first.close(); }
+  const next = acquire(dir);
+  try {
+    expect(next.previous).toEqual(s);
+    next.persist(s);
+    expect(progress(dir)).toEqual(s);
+  } finally { next.close(); rmSync(dir,{recursive:true,force:true}); }
+});
+
 test('qualifying duration excludes missed heartbeats and demo never uses overnight settings',()=>{
   const s = config(false,[],{});
   expect(s).toMatchObject({intervalMs:60000,targetMs:28800000,port:18080,photos:false,benchmark:false});

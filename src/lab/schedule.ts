@@ -70,7 +70,8 @@ export function selectId(arg?:string) {
   if (!/^[a-f0-9-]{36}$/.test(id)) throw Error('Invalid shift ID');
   return id;
 }
-export function acquire(dir=root) {
+export function acquire(dir=root, publish=atomic) {
+  let stale = false;
   mkdirSync(dir,{recursive:true});
   const lock = new DatabaseSync(`${dir}/scheduler.sqlite`);
   try {
@@ -83,7 +84,16 @@ export function acquire(dir=root) {
       persist(s:Schedule) {
         s.updated = Date.now();
         lock.prepare('INSERT OR REPLACE INTO current VALUES(1,?)').run(JSON.stringify(s));
-        atomic(`${dir}/progress.json`,s);
+        // SQLite owns recovery. Retry a locked dashboard snapshot at the next save.
+        try {
+          publish(`${dir}/progress.json`,s);
+          stale = false;
+        } catch (error) {
+          const code = (error as NodeJS.ErrnoException)?.code;
+          if (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES') throw error;
+          if (!stale) console.warn('Progress snapshot locked. SQLite saved. Dashboard may be stale until the next save.');
+          stale = true;
+        }
       }
     };
   } catch (error) { lock.close(); throw error; }

@@ -2,6 +2,49 @@
 
 [MIT License](LICENSE) · © 2026 Prathmesh Borkar
 
+HomeGuard gives a network engineer a morning handover after an unattended monitoring shift. Three Omega agents investigate an isolated Docker lab using local Ollama inference. SENTINEL flags changes in authentication, traffic and device inventory. KEEPER checks service health and backups. SCOUT prioritizes follow-up work and researches projects when the lab is quiet.
+
+**[Shift timeline](runs/public/2026-12-23/timeline.jsonl) · [Measured results](runs/public/2026-12-23/summary.json) · [Reviewed parser fix](https://github.com/PrathmeshBorkar/HomeGuard/pull/1) · [Repair workflow](REPAIRS.md) · [SonarQube](https://sonarcloud.io/dashboard?id=PrathmeshBorkar_HomeGuard)**
+
+## December 23 endurance run
+
+HomeGuard completed **425 rounds in 7h 09m 06s after recovery**. The longest interval between consecutive events in that part of the public timeline was 69.226 seconds. Across both segments, HomeGuard credited 8h 00m 01s of monitoring.
+
+| IST | Event |
+|---|---|
+| Dec 22, 23:54:35 | Monitoring started |
+| Dec 23, 00:45:45 | Windows denied a dashboard snapshot rename after 51 rounds |
+| 09:50:51 | Operator resumed the saved SQLite checkpoint after a code fix |
+| 16:59:57 | Shift finished and generated the morning report |
+
+SQLite stores the shift state before HomeGuard refreshes the dashboard snapshot. The fix lets monitoring continue if Windows locks the snapshot. HomeGuard warns the operator and retries publication on the next save. The public timeline retains UTC timestamps and event types for all 476 rounds and four lifecycle events. Private logs, agent text and databases stay local.
+
+| Measure | Result |
+|---|---|
+| Agent work | 1,428 of 1,428 tasks completed, zero model failures |
+| Observable simulated incidents | 79 detected, zero false positives and zero missed observable incidents |
+| Coverage limits | 90 episodes had no usable observation. Monitoring covered 46.81% of elapsed time including the pause. All 5,236 checks at the recorded samples were observable. |
+| Approved application container restart | 1.642 s cycle, 1.133 s observed downtime, HTTP readiness restored |
+| Morning handover | Zero unresolved incidents. SCOUT recommended Dozzle, AdGuard Home and Beszel for review. |
+
+The lab uses simulated security events and stand-ins for Immich and a Twingate VPS. Restart timings measure a container. The separate parser repair shows how a monitoring defect moves through Tirion, regression testing, SonarQube and human review.
+
+## Try a short demonstration
+
+Use Windows PowerShell with Node 24, Docker Desktop running Linux containers and Ollama serving `qwen3.5:9b`. From a fresh checkout run the following commands. The demo uses synthetic events and does not qualify for endurance credit.
+
+```powershell
+npm.cmd ci
+npm.cmd run lab:up
+npm.cmd run lab:simulate -- auth
+npm.cmd run lab:demo
+npm.cmd run lab:summary
+npm.cmd run lab:simulate -- auto
+npm.cmd run dashboard
+```
+
+Open [the local dashboard](http://127.0.0.1:3000/). Stop the dashboard with Ctrl+C and use `npm.cmd run lab:down` when finished. The autonomous lab shift section below covers longer runs and explicit lifecycle approvals.
+
 ## Phase 7: live operations dashboard
 
 Use Node 24. From the repository root in **a separate Windows PowerShell 5.1 terminal**:

@@ -1,0 +1,24 @@
+{
+  "creditedMs": 28801094,
+  "rounds": 476,
+  "excludedGapsMs": 0,
+  "postResumeRounds": 425,
+  "postResumeElapsedMs": 25745846,
+  "tp": 79,
+  "fp": 0,
+  "fn": 0,
+  "unobservable": 90,
+  "monitoredFraction": 0.46814768555681896,
+  "sensorCoverage": 1,
+  "completed": 1428,
+  "modelFailures": 0,
+  "unresolved": 0,
+  "container": {
+    "shutdownMs": 510,
+    "startupMs": 783,
+    "httpReadinessMs": 10,
+    "observedDowntimeMs": 1133,
+    "totalCycleMs": 1642,
+    "ready": true
+  }
+}

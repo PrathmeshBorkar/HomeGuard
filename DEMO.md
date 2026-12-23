@@ -1,0 +1,11 @@
+# HomeGuard recording guide
+
+Aim for 2 minutes 40 seconds. Use the completed endurance report for results. If you run another demo, select the December 23 endurance shift explicitly. Crop private paths, account details and unrelated tabs.
+
+| Time | Show | Narration |
+|---|---|---|
+| 0:00–0:20 | Dashboard, completed shift and lab services | “When I check my home lab in the morning, I want to know what changed, which services recovered and what still needs my attention. HomeGuard builds that handover while I’m away. I tested it in an isolated Docker lab with an independent event simulator.” |
+| 0:20–0:55 | Three agent cards, one recorded incident and its timestamps | “SENTINEL checks security signals. KEEPER checks availability, DNS and backups. SCOUT looks at both sets of findings and prioritizes the next step. Here’s one simulated incident, when HomeGuard detected it and when the condition cleared. The simulator keeps a separate history so we can score the findings afterward.” |
+| 0:55–1:35 | Open the public timeline at the pause, resume and next completed round. Show the SQLite save and regression test. | “At 12:45 in the morning, Windows blocked a dashboard file rename. Monitoring stopped after 51 rounds. The SQLite checkpoint survived. We changed the scheduler so a locked display file can wait until the next save. I resumed the same shift manually. It completed another 425 rounds over seven hours and nine minutes. The overnight gap earned no monitoring credit.” |
+| 1:35–2:15 | PR #1, parser change, regression test and SonarQube check on the corresponding revision | “We tested the engineering workflow separately with a change in authentication telemetry. Omega handed off the parser defect. Tirion proposed the fix and a regression test. SonarQube checked the revision before human review. Here’s the actual pull request and the change that lets HomeGuard read the new format.” |
+| 2:15–2:40 | Results and SCOUT recommendations | “Across both segments, HomeGuard credited eight hours and completed 1,428 agent tasks. It detected all 79 observable incidents. Another 90 were unobservable. The morning report lists what recovered and suggests Dozzle, AdGuard Home and Beszel. I decide what to install.” |
